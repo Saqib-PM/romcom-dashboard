@@ -1,0 +1,46 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: #0d0908; /* deep warm near-black */
+  color: #f5ebd9; /* cream */
+  font-family: var(--font-inter), -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: #f5ebd9;
+}
+
+em, .italic-accent {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  color: #d4536a; /* crimson accent */
+  font-weight: 600;
+}
+
+.label {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a7e6e;
+}
+
+.crimson {
+  color: #d4536a;
+}
+
+.subtle-divider {
+  border: none;
+  border-top: 1px solid #2a1f1c;
+  margin: 0;
+}
