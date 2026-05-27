@@ -24,7 +24,6 @@ export default function Dashboard({ movies }) {
       })
     : movies;
 
-  // Sort strictly by IMDb rating
   const sortedMovies = [...filteredMovies].sort((a, b) => (b.imdbRating || 0) - (a.imdbRating || 0));
 
   const handleFilterClick = (filterName) => {
@@ -33,7 +32,7 @@ export default function Dashboard({ movies }) {
 
   return (
     <>
-      {/* ROW 1: Total movies (full width, shorter) */}
+      {/* ROW 1: Total movies (full width strip) */}
       <section style={{ marginBottom: "16px" }}>
         <div style={{
           background: "#15100e",
@@ -60,8 +59,8 @@ export default function Dashboard({ movies }) {
         </div>
       </section>
 
-      {/* ROW 2: Four filter cards */}
-      <section style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "16px", marginBottom: "48px" }}>
+      {/* ROW 2: Filter cards */}
+      <section className="filter-grid">
         <FilterCard
           logo="/netflix.png"
           platformName="Netflix"
@@ -90,11 +89,11 @@ export default function Dashboard({ movies }) {
         />
       </section>
 
-      {/* MOVIE TABLE */}
+      {/* MOVIE TABLE / CARD LIST */}
       <section style={{
         background: "#15100e",
         borderRadius: "12px",
-        padding: "32px",
+        padding: "24px",
         border: "1px solid #2a1f1c",
       }}>
         <div className="label">The collection</div>
@@ -106,14 +105,8 @@ export default function Dashboard({ movies }) {
           {sortedMovies.length} {sortedMovies.length === 1 ? "title" : "titles"} · sorted by IMDb rating
         </p>
 
-        {/* TABLE HEADER */}
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "40px 1fr 90px 160px 110px 140px",
-          gap: "16px",
-          padding: "12px 0",
-          borderBottom: "1px solid #2a1f1c",
-        }}>
+         {/* DESKTOP TABLE HEADER */}
+        <div className="movie-table-header">
           <div className="label">#</div>
           <div className="label">Movie</div>
           <div className="label" style={{ textAlign: "right" }}>Year</div>
@@ -122,62 +115,101 @@ export default function Dashboard({ movies }) {
           <div className="label" style={{ textAlign: "right" }}>Mine</div>
         </div>
 
-        {/* TABLE ROWS */}
+        {/* DESKTOP TABLE ROWS + MOBILE CARDS (both rendered; CSS shows the right one) */}
         {sortedMovies.map((movie, index) => (
-          <div key={movie.id} style={{
-            display: "grid",
-            gridTemplateColumns: "40px 1fr 90px 160px 110px 140px",
-            gap: "16px",
-            padding: "16px 0",
-            borderBottom: "1px solid #1a1311",
-            alignItems: "center",
-            background: movie.isFavourite ? "linear-gradient(90deg, rgba(212, 83, 106, 0.08) 0%, rgba(212, 83, 106, 0) 100%)" : "transparent",
-            borderLeft: movie.isFavourite ? "3px solid #d4536a" : "3px solid transparent",
-            paddingLeft: movie.isFavourite ? "16px" : "0",
-            marginLeft: movie.isFavourite ? "-19px" : "0",
-            borderRadius: movie.isFavourite ? "4px" : "0",
-          }}>
-            <div className="crimson" style={{ fontFamily: "var(--font-cormorant)", fontSize: "18px" }}>{index + 1}</div>
-            <div style={{
-              fontWeight: movie.isFavourite ? 700 : 500,
-              fontSize: "15px",
-              color: "#f5ebd9",
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-            }}>
-              {movie.isFavourite && <span style={{ color: "#d4536a", fontSize: "18px" }}>♥</span>}
-              {movie.name}
+          <div key={movie.id}>
+            {/* DESKTOP ROW */}
+            <div className={`movie-table-row ${movie.isFavourite ? "is-favourite" : ""}`}>
+              <div className="crimson" style={{ fontFamily: "var(--font-cormorant)", fontSize: "18px" }}>{index + 1}</div>
+              <div style={{
+                fontWeight: movie.isFavourite ? 700 : 500,
+                fontSize: "15px",
+                color: "#f5ebd9",
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+              }}>
+                {movie.isFavourite && <span style={{ color: "#d4536a", fontSize: "18px" }}>♥</span>}
+                {movie.name}
+              </div>
+              <div style={{ textAlign: "right", color: "#a89886", fontFamily: "var(--font-cormorant)", fontSize: "18px" }}>
+                {movie.year || "—"}
+              </div>
+              <div style={{ color: "#c9b9a6", fontSize: "15px" }}>{movie.platform}</div>
+              <div style={{ textAlign: "right", fontFamily: "var(--font-cormorant)", fontSize: "20px", fontWeight: 500 }}>
+                {movie.imdbRating != null ? (
+                  <>
+                    {movie.imdbRating.toFixed(1)}
+                    <span style={{ color: "#d4536a", marginLeft: "4px" }}>★</span>
+                  </>
+                ) : "—"}
+              </div>
+              <div style={{
+                textAlign: "right",
+                fontFamily: movie.isFavourite || movie.myRating != null ? "var(--font-cormorant)" : "var(--font-inter)",
+                fontSize: movie.isFavourite ? "18px" : (movie.myRating != null ? "20px" : "13px"),
+                fontWeight: movie.isFavourite ? 600 : 500,
+                fontStyle: (movie.isFavourite || movie.myRating == null) ? "italic" : "normal",
+                color: movie.isFavourite ? "#d4536a" : (movie.myRating != null ? "#f5ebd9" : "#6b5a52"),
+              }}>
+                {movie.isFavourite ? (
+                  <span>♥ Favourite</span>
+                ) : movie.myRating != null ? (
+                  <>
+                    {movie.myRating.toFixed(1)}
+                    <span style={{ color: "#d4536a", marginLeft: "4px" }}>★</span>
+                  </>
+                ) : movie.isYetToWatch ? "Yet to Watch" : "—"}
+              </div>
             </div>
-            <div style={{ textAlign: "right", color: "#a89886", fontFamily: "var(--font-cormorant)", fontSize: "18px" }}>
-              {movie.year || "—"}
-            </div>
-            <div style={{ color: "#c9b9a6", fontSize: "15px" }}>{movie.platform}</div>
-            <div style={{ textAlign: "right", fontFamily: "var(--font-cormorant)", fontSize: "20px", fontWeight: 500 }}>
-              {movie.imdbRating != null ? (
-                <>
-                  {movie.imdbRating.toFixed(1)}
-                  <span style={{ color: "#d4536a", marginLeft: "4px" }}>★</span>
-                </>
-              ) : "—"}
-            </div>
-            <div style={{
-              textAlign: "right",
-              fontFamily: "var(--font-cormorant)",
-              fontSize: movie.isFavourite ? "18px" : (movie.myRating != null ? "20px" : "13px"),
-              fontWeight: movie.isFavourite ? 600 : 500,
-              fontStyle: movie.isFavourite ? "italic" : (movie.myRating == null && !movie.isFavourite ? "italic" : "normal"),
-              color: movie.isFavourite ? "#d4536a" : (movie.myRating != null ? "#f5ebd9" : "#6b5a52"),
-              fontFamily: movie.isFavourite || movie.myRating != null ? "var(--font-cormorant)" : "var(--font-inter)",
-            }}>
-              {movie.isFavourite ? (
-                <span>♥ Favourite</span>
-              ) : movie.myRating != null ? (
-                <>
-                  {movie.myRating.toFixed(1)}
-                  <span style={{ color: "#d4536a", marginLeft: "4px" }}>★</span>
-                </>
-              ) : movie.isYetToWatch ? "Yet to Watch" : "—"}
+
+            {/* MOBILE CARD */}
+            <div className={`movie-card-mobile ${movie.isFavourite ? "is-favourite" : ""}`}>
+              <div style={{ display: "flex", alignItems: "baseline", gap: "10px", marginBottom: "8px" }}>
+                <span className="crimson" style={{ fontFamily: "var(--font-cormorant)", fontSize: "18px", minWidth: "24px" }}>
+                  {index + 1}
+                </span>
+                {movie.isFavourite && <span style={{ color: "#d4536a", fontSize: "16px" }}>♥</span>}
+                <span style={{
+                  fontWeight: movie.isFavourite ? 700 : 600,
+                  fontSize: "16px",
+                  color: "#f5ebd9",
+                  lineHeight: 1.3,
+                }}>
+                  {movie.name}
+                </span>
+              </div>
+
+              <div style={{ color: "#a89886", fontSize: "13px", marginLeft: "34px", marginBottom: "10px" }}>
+                {movie.year || "—"} · {movie.platform}
+              </div>
+
+              <div style={{ display: "flex", gap: "20px", marginLeft: "34px", alignItems: "center" }}>
+                <div>
+                  <div className="label" style={{ fontSize: "10px", marginBottom: "2px" }}>IMDb</div>
+                  <div style={{ fontFamily: "var(--font-cormorant)", fontSize: "18px", fontWeight: 500 }}>
+                    {movie.imdbRating != null ? (
+                      <>{movie.imdbRating.toFixed(1)}<span style={{ color: "#d4536a", marginLeft: "3px" }}>★</span></>
+                    ) : "—"}
+                  </div>
+                </div>
+                <div>
+                  <div className="label" style={{ fontSize: "10px", marginBottom: "2px" }}>Mine</div>
+                  <div style={{
+                    fontFamily: (movie.isFavourite || movie.myRating != null) ? "var(--font-cormorant)" : "var(--font-inter)",
+                    fontSize: movie.isFavourite ? "15px" : (movie.myRating != null ? "18px" : "12px"),
+                    fontWeight: 500,
+                    fontStyle: (movie.isFavourite || movie.myRating == null) ? "italic" : "normal",
+                    color: movie.isFavourite ? "#d4536a" : (movie.myRating != null ? "#f5ebd9" : "#6b5a52"),
+                  }}>
+                    {movie.isFavourite ? (
+                      <span>♥ Favourite</span>
+                    ) : movie.myRating != null ? (
+                      <>{movie.myRating.toFixed(1)}<span style={{ color: "#d4536a", marginLeft: "3px" }}>★</span></>
+                    ) : movie.isYetToWatch ? "Yet to Watch" : "—"}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         ))}
@@ -192,7 +224,6 @@ export default function Dashboard({ movies }) {
   );
 }
 
-// Filter card with stretched logo
 function FilterCard({ logo, platformName, count, isActive, onClick }) {
   return (
     <button
@@ -207,14 +238,14 @@ function FilterCard({ logo, platformName, count, isActive, onClick }) {
         fontFamily: "inherit",
         color: "inherit",
         transition: "all 0.2s ease",
-        height: "180px",
+        minHeight: "180px",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
       }}
     >
       <div style={{
-        height: "60px",
+        height: "50px",
         width: "100%",
         display: "flex",
         alignItems: "center",
@@ -225,7 +256,7 @@ function FilterCard({ logo, platformName, count, isActive, onClick }) {
           alt={platformName}
           style={{
             width: "100%",
-            maxHeight: "60px",
+            maxHeight: "50px",
             objectFit: "contain",
             opacity: isActive ? 1 : 0.9,
           }}
@@ -234,7 +265,7 @@ function FilterCard({ logo, platformName, count, isActive, onClick }) {
       <div>
         <div style={{
           fontFamily: "var(--font-cormorant)",
-          fontSize: "44px",
+          fontSize: "40px",
           fontWeight: 600,
           lineHeight: 1,
           color: isActive ? "#d4536a" : "#f5ebd9",
@@ -249,7 +280,6 @@ function FilterCard({ logo, platformName, count, isActive, onClick }) {
   );
 }
 
-// Favourite card — crimson heart instead of logo
 function FavouriteCard({ count, isActive, onClick }) {
   return (
     <button
@@ -264,14 +294,14 @@ function FavouriteCard({ count, isActive, onClick }) {
         fontFamily: "inherit",
         color: "inherit",
         transition: "all 0.2s ease",
-        height: "180px",
+        minHeight: "180px",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
       }}
     >
       <div style={{
-        height: "60px",
+        height: "50px",
         width: "100%",
         display: "flex",
         flexDirection: "column",
@@ -279,11 +309,11 @@ function FavouriteCard({ count, isActive, onClick }) {
         justifyContent: "center",
         gap: "4px",
       }}>
-        <div style={{ color: "#d4536a", fontSize: "28px", lineHeight: 1 }}>♥</div>
+        <div style={{ color: "#d4536a", fontSize: "24px", lineHeight: 1 }}>♥</div>
         <div style={{
           fontFamily: "var(--font-cormorant)",
           fontStyle: "italic",
-          fontSize: "16px",
+          fontSize: "14px",
           color: isActive ? "#d4536a" : "#a89886",
         }}>
           Saqib's Favourite
@@ -292,7 +322,7 @@ function FavouriteCard({ count, isActive, onClick }) {
       <div>
         <div style={{
           fontFamily: "var(--font-cormorant)",
-          fontSize: "44px",
+          fontSize: "40px",
           fontWeight: 600,
           lineHeight: 1,
           color: isActive ? "#d4536a" : "#f5ebd9",
